@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>POS System</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+
+  <body class="bg-neutral-950 min-h-screen flex items-center justify-center p-6">
+
+    <!-- main card container -->
+    <div class="bg-neutral-900 border border-neutral-800 rounded-2xl shadow-xl p-8 w-full max-w-4xl">
+
+      <!-- heading -->
+      <h1 class="text-4xl text-white font-extrabold tracking-tight mb-2">
+        Welcome to the canteen! Here are our street foods menu.
+      </h1>
+
+      <!-- subtitle -->
+      <h3 class="text-xl text-neutral-300 mb-4">
+        Prices are shown below.
+        <i class="text-neutral-400">Click finalize order button once you're sure with your orders.</i>
+      </h3>
+
+      <!-- menu prices list -->
+      <ul class="list-none mb-6 space-y-1">
+        <li class="text-neutral-300"><span class="text-emerald-400">&#x2022;</span> Kwek Kwek - 30 pesos</li>
+        <li class="text-neutral-300"><span class="text-emerald-400">&#x2022;</span> Cheese Sticks - 20 pesos</li>
+        <li class="text-neutral-300"><span class="text-emerald-400">&#x2022;</span> Fishball - 20 pesos</li>
+        <li class="text-neutral-300"><span class="text-emerald-400">&#x2022;</span> Siomai - 40 pesos</li>
+      </ul>
+
+      <!-- add food item button -->
+      <button id="add-food-item"
+        class="bg-emerald-500 text-black font-bold px-5 py-2 rounded-xl hover:bg-emerald-400 transition-colors mb-6 cursor-pointer">
+        Add a food item
+      </button>
+
+      <!-- orders container - items go side by side here -->
+      <div id="orders-container" class="flex flex-row gap-6 overflow-x-auto pb-4 mb-6">
+
+        <!-- default first choice -->
+        <div class="flex-shrink-0 min-w-48">
+          <label class="block text-neutral-300 mb-1">Choice</label>
+          <select class="bg-neutral-800 text-white border border-neutral-700 rounded-xl px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-inset focus:ring-emerald-500 mb-3">
+            <option value="kwek-kwek">Kwek Kwek</option>
+            <option value="cheese-sticks">Cheese Sticks</option>
+            <option value="fishball">Fishball</option>
+            <option value="siomai">Siomai</option>
+          </select>
+
+          <label class="block text-neutral-300 mb-1">Quantity</label>
+          <input type="number" class="bg-neutral-800 text-white border border-neutral-700 rounded-xl px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-inset focus:ring-emerald-500" />
+        </div>
+
+      </div>
+
+      <!-- finalize order button -->
+      <button id="finalize-order"
+        class="bg-emerald-500 text-black font-bold px-5 py-2 rounded-xl hover:bg-emerald-400 transition-colors mb-6 cursor-pointer">
+        Finalize order
+      </button>
+
+      <!-- cash and pay section -->
+      <div>
+        <label for="cash" class="block text-neutral-300 mb-1">Cash</label>
+        <div class="flex flex-row items-center gap-3">
+          <input type="number" id="cash"
+            class="bg-neutral-800 text-white border border-neutral-700 rounded-xl px-3 py-2 w-48 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-emerald-500" />
+          <button id="pay-btn"
+            class="bg-emerald-500 text-black font-bold px-5 py-2 rounded-xl hover:bg-emerald-400 transition-colors cursor-pointer">
+            Pay!
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+  </body>
+
+  <script>
+    // prices of the food items
+    var menuPrices = {
+      "kwek-kwek": 30,
+      "cheese-sticks": 20,
+      "fishball": 20,
+      "siomai": 40
+    };
+
+    // counter for extra food items that get added
+    var extraCount = 1;
+
+    // track if the order is finalized before they can pay
+    var isFinalized = false;
+
+    // grab the elements we need from the html
+    var addFoodBtn = document.getElementById("add-food-item");
+    var ordersContainer = document.getElementById("orders-container");
+    var finalizeBtn = document.getElementById("finalize-order");
+    var payBtn = document.getElementById("pay-btn");
+    var cashInput = document.getElementById("cash");
+
+    // ADD A FOOD ITEM BUTTON
+    // when clicked, it creates a new set of dropdown + quantity input
+    // and puts it beside the existing ones
+    addFoodBtn.addEventListener("click", function () {
+
+      // create a wrapper div for the new food item
+      var itemDiv = document.createElement("div");
+      itemDiv.className = "flex-shrink-0 min-w-48";
+
+      // create the label for the dropdown
+      var choiceLabel = document.createElement("label");
+      choiceLabel.className = "block text-neutral-300 mb-1";
+      choiceLabel.textContent = "Extra Choice " + extraCount;
+
+      // create the select dropdown with the food options
+      var dropdown = document.createElement("select");
+      dropdown.className = "bg-neutral-800 text-white border border-neutral-700 rounded-xl px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-inset focus:ring-emerald-500 mb-3";
+
+      // the food options we need in the dropdown
+      var foodOptions = ["kwek-kwek", "cheese-sticks", "fishball", "siomai"];
+      var foodLabels = ["Kwek Kwek", "Cheese Sticks", "Fishball", "Siomai"];
+
+      // loop through each option and add it to the dropdown
+      for (var i = 0; i < foodOptions.length; i++) {
+        var option = document.createElement("option");
+        option.value = foodOptions[i];
+        option.textContent = foodLabels[i];
+        dropdown.appendChild(option);
+      }
+
+      // create the label for the quantity input
+      var quantityLabel = document.createElement("label");
+      quantityLabel.className = "block text-neutral-300 mb-1";
+      quantityLabel.textContent = "Quantity";
+
+      // create the number input for quantity
+      var quantityInput = document.createElement("input");
+      quantityInput.type = "number";
+      quantityInput.className = "bg-neutral-800 text-white border border-neutral-700 rounded-xl px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-inset focus:ring-emerald-500";
+
+      // put all the elements inside the wrapper div
+      itemDiv.appendChild(choiceLabel);
+      itemDiv.appendChild(dropdown);
+      itemDiv.appendChild(quantityLabel);
+      itemDiv.appendChild(quantityInput);
+
+      // add the whole thing to the orders container
+      ordersContainer.appendChild(itemDiv);
+
+      // increment so the next one will say "Extra Choice 2", "Extra Choice 3", etc.
+      extraCount = extraCount + 1;
+    });
+
+    // function to calculate the total cost of the order
+    function calculateTotal() {
+      // get all the dropdowns and quantity inputs only from the orders container
+      var dropdowns = ordersContainer.getElementsByTagName("select");
+      var quantities = ordersContainer.querySelectorAll('input[type="number"]');
+      
+      var total = 0;
+
+      // loop through each food item and calculate the cost
+      for (var i = 0; i < dropdowns.length; i++) {
+        var chosen = dropdowns[i].value;
+        var qty = Number(quantities[i].value);
+        
+        // look up the price from our menuPrices object and multiply by quantity
+        total = total + (menuPrices[chosen] * qty);
+      }
+
+      return total;
+    }
+
+    // FINALIZE ORDER BUTTON
+    finalizeBtn.addEventListener("click", function () {
+      var totalCost = calculateTotal();
+      
+      // check if they actually ordered anything first
+      if (totalCost === 0) {
+        alert("Please enter a quantity for your order first!");
+        return;
+      }
+
+      // locks the order so they can't change anything anymore
+      addFoodBtn.disabled = true;
+      ordersContainer.style.pointerEvents = "none";
+      isFinalized = true;
+      alert("Order Finalized! Total cost is: " + totalCost + " pesos");
+    });
+
+    // PAY BUTTON
+    // this gets the total cost, checks the cash, and gives back the change
+    payBtn.addEventListener("click", function () {
+      
+      // they must click finalize before paying
+      if (isFinalized === false) {
+        alert("Please finalize your order first!");
+        return;
+      }
+
+      var totalCost = calculateTotal();
+
+      // get the cash the customer gave
+      var cash = Number(cashInput.value);
+
+      // check if they gave enough money
+      if (cash < totalCost) {
+        alert("Not enough cash! Total is: " + totalCost + " pesos");
+        return;
+      }
+
+      // calculate the change and show it
+      var change = cash - totalCost;
+      alert("Thanks for your order! Total change: " + change);
+
+      // reset the page for the next customer
+      location.reload();
+    });
+  </script>
+</html>
